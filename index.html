@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>EMBERCLASH: Tournament of Realms</title>
+  <meta name="claude:search" content="EMBERCLASH is an original 3D one-on-one fighting game played in the browser. Players pick elemental champions, trade punches, kicks, throws and special moves in lit 3D arenas, and finish rounds with cinematic finishers. It has a story mode, versus, training, touch and gamepad controls, in a dark fantasy arcade style.">
+
+  <meta name="description" content="EMBERCLASH - an original 3D fighting game with elemental champions, cinematic finishers, story mode and touch controls. Installable as an app.">
+  <meta name="theme-color" content="#0b0507">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="EmberClash">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="game3d" aria-hidden="true"></canvas>
+    <canvas id="game" width="1280" height="720" aria-label="EMBERCLASH game canvas"></canvas>
+
+    <div id="ui">
+      <!-- TITLE -->
+      <section id="s-title" class="screen active">
+        <div class="logo">
+          <div class="logo-main" data-text="EMBERCLASH">EMBERCLASH</div>
+          <div class="logo-sub">TOURNAMENT OF REALMS</div>
+        </div>
+        <button class="btn start-btn blink" id="btn-start">TAP TO BEGIN</button>
+        <div class="foot">Keyboard · Touch · Gamepad &nbsp;|&nbsp; v2.0 3D</div>
+      </section>
+
+      <!-- MAIN MENU -->
+      <section id="s-menu" class="screen">
+        <div class="logo small">
+          <div class="logo-main" data-text="EMBERCLASH">EMBERCLASH</div>
+          <div class="logo-sub">TOURNAMENT OF REALMS</div>
+        </div>
+        <nav class="menu">
+          <button class="btn" data-act="story"><span>STORY MODE</span><small id="story-sub">Climb the tower of the Nine Realms</small></button>
+          <button class="btn" data-act="arcade"><span>QUICK FIGHT</span><small>You vs CPU</small></button>
+          <button class="btn" data-act="versus"><span>VERSUS</span><small>2 players, one device</small></button>
+          <button class="btn" data-act="training"><span>TRAINING</span><small>Practice combos and finishers</small></button>
+          <button class="btn" data-act="moves"><span>MOVE LIST</span><small>Controls and special moves</small></button>
+          <button class="btn" data-act="settings"><span>SETTINGS</span><small>Audio, blood, graphics, controls</small></button>
+          <button class="btn install hidden" data-act="install" id="btn-install"><span>INSTALL APP</span><small>Play full-screen and offline</small></button>
+        </nav>
+      </section>
+
+      <!-- CHARACTER SELECT -->
+      <section id="s-select" class="screen">
+        <header class="sel-head">
+          <button class="btn icon" data-act="back" aria-label="Back">&#8592;</button>
+          <h2 id="sel-title">CHOOSE YOUR CHAMPION</h2>
+          <div id="sel-player" class="pill">PLAYER 1</div>
+        </header>
+        <div class="sel-info left" id="info-p1"></div>
+        <div class="sel-info right" id="info-p2"></div>
+        <div class="sel-bottom">
+          <div class="grid" id="grid"></div>
+          <div class="stage-row" id="stage-row">
+            <button class="btn icon" id="stage-prev" aria-label="Previous stage">&#9664;</button>
+            <div class="stage-name" id="stage-name">RANDOM ARENA</div>
+            <button class="btn icon" id="stage-next" aria-label="Next stage">&#9654;</button>
+          </div>
+          <button class="btn primary" id="btn-fight" data-act="fight">FIGHT!</button>
+        </div>
+      </section>
+
+      <!-- STORY -->
+      <section id="s-story" class="screen">
+        <div class="story-wrap">
+          <div class="ladder" id="ladder"></div>
+          <div class="story-panel">
+            <div class="tier" id="story-tier">PROLOGUE</div>
+            <div class="mod" id="story-mod"></div>
+            <div class="story-text" id="story-text"></div>
+            <div class="story-actions">
+              <button class="btn primary" id="btn-story-go" data-act="story-go">CONTINUE</button>
+              <button class="btn" data-act="menu">MAIN MENU</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MOVE LIST -->
+      <section id="s-moves" class="screen">
+        <header class="sel-head">
+          <button class="btn icon" data-act="moves-back" aria-label="Back">&#8592;</button>
+          <h2>MOVE LIST</h2>
+          <div></div>
+        </header>
+        <div class="moves-wrap">
+          <div class="tabs" id="move-tabs"></div>
+          <div class="moves-body" id="moves-body"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="s-settings" class="screen">
+        <header class="sel-head">
+          <button class="btn icon" data-act="menu" aria-label="Back">&#8592;</button>
+          <h2>SETTINGS</h2>
+          <div></div>
+        </header>
+        <div class="settings" id="settings"></div>
+      </section>
+
+      <!-- PAUSE -->
+      <section id="s-pause" class="screen overlay">
+        <div class="panel">
+          <h2>PAUSED</h2>
+          <button class="btn" data-act="resume">RESUME</button>
+          <button class="btn" data-act="pause-moves">MOVE LIST</button>
+          <button class="btn training-only" data-act="dummy">DUMMY: <b id="dummy-mode">STAND</b></button>
+          <button class="btn" data-act="restart">RESTART MATCH</button>
+          <button class="btn" data-act="quit">QUIT TO MENU</button>
+        </div>
+      </section>
+
+      <!-- RESULTS -->
+      <section id="s-results" class="screen overlay">
+        <div class="panel wide">
+          <h2 id="res-title">VICTORY</h2>
+          <div id="res-sub" class="res-sub"></div>
+          <div class="res-stats" id="res-stats"></div>
+          <div class="res-actions" id="res-actions"></div>
+        </div>
+      </section>
+
+      <!-- ENDING -->
+      <section id="s-ending" class="screen">
+        <div class="ending">
+          <h2 id="end-title">ENDING</h2>
+          <p id="end-text"></p>
+          <div class="credits">EMBERCLASH · An original fighting game · Built with Three.js, HTML5 Canvas &amp; Web Audio</div>
+          <button class="btn primary" data-act="menu">MAIN MENU</button>
+        </div>
+      </section>
+
+      <!-- INSTALL HELP (iOS) -->
+      <section id="s-install" class="screen overlay">
+        <div class="panel">
+          <h2>INSTALL</h2>
+          <p class="help">On iPhone or iPad: tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>.</p>
+          <p class="help">On Android or Chrome desktop: open the browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>
+          <button class="btn" data-act="install-close">OK</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- TOUCH CONTROLS -->
+    <div id="touch" class="hidden">
+      <div id="stickZone"><div id="stick"><div id="stickKnob"></div></div><div class="stick-hint">MOVE</div></div>
+      <div id="tbtns">
+        <button class="tb tb-p" data-tb="p">PUNCH</button>
+        <button class="tb tb-k" data-tb="k">KICK</button>
+        <button class="tb tb-b" data-tb="b">BLOCK</button>
+        <button class="tb tb-s1" data-tb="s1">SP 1</button>
+        <button class="tb tb-s2" data-tb="s2">SP 2</button>
+        <button class="tb tb-s3" data-tb="s3">SP 3</button>
+        <button class="tb tb-su" data-tb="su">BURST</button>
+        <button class="tb tb-fin" data-tb="fin">&#9760; FINISH</button>
+      </div>
+      <button id="tpause" aria-label="Pause">II</button>
+    </div>
+
+    <div id="rotate"><div class="rot-icon">&#10227;</div><p>Rotate your device to landscape</p></div>
+    <div id="toast"></div>
+  </div>
+
+  <script src="three.min.js"></script>
+  <script src="util.js"></script>
+  <script src="audio.js"></script>
+  <script src="input.js"></script>
+  <script src="characters.js"></script>
+  <script src="render.js"></script>
+  <script src="fx.js"></script>
+  <script src="stages.js"></script>
+  <script src="human3d.js"></script>
+  <script src="world3d.js"></script>
+  <script src="ai.js"></script>
+  <script src="fighter.js"></script>
+  <script src="finishers.js"></script>
+  <script src="game.js"></script>
+  <script src="ui.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
